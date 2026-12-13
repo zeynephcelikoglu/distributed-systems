@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AdaCheck — Deney paneli</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <div><h1>AdaCheck</h1><p>Kopya haritası deney paneli</p></div>
+      <span id="status" class="status" role="status">Bağlanıyor</span>
+    </div>
+  </header>
+  <main class="shell layout">
+    <aside>
+      <section class="panel controls">
+        <h2>Deney ayarları</h2>
+        <form id="experiment">
+          <label>Senaryo
+            <select name="scenario">
+              <option value="both">Sabit ve bildirilen değişim</option>
+              <option value="stable">Sabit yerleşim</option>
+              <option value="announced">Bildirilen değişim</option>
+              <option value="unannounced">Bildirimsiz değişim</option>
+            </select>
+          </label>
+          <label>Harita politikası
+            <select name="mode">
+              <option value="all">Üç politikayı karşılaştır</option>
+              <option value="static">Sabit</option>
+              <option value="periodic">Periyodik</option>
+              <option value="adaptive">Değişiklik tetiklemeli</option>
+              <option value="full">Tam kayıt (kopya eleme yok)</option>
+            </select>
+          </label>
+          <div class="field-pair">
+            <label>Toplam adım <input name="steps" type="number" min="3" max="120" value="16" required></label>
+            <label>Kayıt aralığı <input name="checkpoint_every" type="number" min="1" max="16" value="4" required></label>
+          </div>
+          <label>Yerleşim değişim adımı
+            <input name="change_at" type="number" min="3" max="16" value="7" required>
+          </label>
+          <button id="start" type="submit">Deneyi çalıştır</button>
+          <p id="notice" class="notice" role="alert" hidden></p>
+        </form>
+      </section>
+      <section class="panel controls">
+        <h2>Deney geçmişi</h2>
+        <label for="history">Kayıt
+          <select id="history"><option value="">Canlı deney</option></select>
+        </label>
+        <p class="muted">VS Code ve panelden tamamlanan deneyler burada görünür.</p>
+      </section>
+    </aside>
+    <div class="results">
+      <section class="panel overview">
+        <div class="panel-heading">
+          <div><h2>Checkpoint karşılaştırması</h2><p id="run-caption" class="muted"></p></div>
+          <div id="scenario-tabs" class="tabs" aria-label="Gösterilen senaryo"></div>
+        </div>
+        <div class="stats">
+          <div><span>Checkpoint</span><strong id="count">—</strong></div>
+          <div><span>Geri yükleme hatası</span><strong id="bad">—</strong></div>
+          <div><span>Yazılan toplam</span><strong id="disk">—</strong></div>
+        </div>
+        <div id="chart" class="chart" aria-label="Adım ve politikaya göre checkpoint boyutu"></div>
+        <div id="legend" class="legend"></div>
+      </section>
+      <section class="panel detail">
+        <div class="panel-heading">
+          <div><h2>Kopya haritası</h2><p id="selection-caption" class="muted">Bir checkpoint seçerek her işçinin durumunu nereden geri yüklediğini gör.</p></div>
+        </div>
+        <div id="replica-map"></div>
+      </section>
+      <section class="panel table-panel">
+        <h2>Checkpoint kayıtları</h2>
+        <p id="profiles" class="muted"></p>
+        <div class="scroll">
+          <table>
+            <thead><tr><th>Adım</th><th>Politika</th><th>Harita</th><th>Paket</th><th>Disk</th><th>Yazım</th><th>Harita kontrolü</th><th>Diskten okuma</th><th>Geri yükleme</th></tr></thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <section class="panel detail">
+        <h2>Son işçi arızası deneyi</h2>
+        <p class="muted" id="recovery">Rapor yükleniyor.</p>
+      </section>
+      <details class="panel console">
+        <summary>Canlı terminal çıktısı</summary>
+        <pre id="console">Deney başlatıldığında terminal çıktısı burada görünür.</pre>
+      </details>
+    </div>
+  </main>
+</body>
+</html>
