@@ -16,6 +16,7 @@ POLICIES = ("static", "static_verified", "periodic", "adaptive", "full")
 VERIFIED_POLICIES = ("static_verified", "periodic", "adaptive")
 STATE_NAMES = ("shared", "branch")
 WORLD_SIZE = 4
+DEFAULT_TENSOR_ELEMENTS = 1024
 
 State = dict[str, torch.Tensor]
 Digests = list[dict[str, str]]
@@ -95,10 +96,10 @@ class Profiler:
 
 
 class ToyTraining:
-    def __init__(self, rank):
+    def __init__(self, rank, tensor_elements=DEFAULT_TENSOR_ELEMENTS):
         self.rank = rank
         self.weights = {
-            name: torch.nn.Parameter(torch.zeros(1024)) for name in STATE_NAMES
+            name: torch.nn.Parameter(torch.zeros(tensor_elements)) for name in STATE_NAMES
         }
         self.optimizers = {
             name: torch.optim.Adam([weight], lr=0.02)
@@ -233,7 +234,7 @@ def run_trial(args, policy, scenario, directory, rank):
         directory.mkdir(parents=True)
         print(f"\n{scenario} / {policy}", flush=True)
         emit_event(args, "trial", scenario=scenario, policy=policy)
-    training = ToyTraining(rank)
+    training = ToyTraining(rank, args.tensor_elements)
     profiler = Profiler(next_step=None if policy == "full" else 1)
     plan = identity_map()
     version = 0
@@ -243,6 +244,8 @@ def run_trial(args, policy, scenario, directory, rank):
     scan_steps = []
     hash_ms = hash_exchange_ms = write_total_ms = validation_total_ms = 0.0
 
+    dist.barrier()
+    trial_start = perf_counter()
     for step in range(1, args.steps + 1):
         if scenario != "stable" and step in args.change_at:
             training.migrate_branches()
@@ -319,10 +322,12 @@ def run_trial(args, policy, scenario, directory, rank):
     timing_by_rank = gather({
         "tensor_hash_ms": hash_ms, "hash_exchange_ms": hash_exchange_ms,
         "validation_logic_ms": validation_total_ms, "write_ms": write_total_ms,
+        "trial_ms": (perf_counter() - trial_start) * 1000,
     })
     return {
         "scenario": scenario,
         "policy": policy,
+        "tensor_elements": args.tensor_elements,
         "profiling_steps": profile_steps,
         "hash_scan_steps": scan_steps,
         "timing_by_rank_ms": timing_by_rank,
@@ -338,6 +343,10 @@ def main():
         "--scenario", choices=("both", "stable", "announced", "unannounced"), default="both"
     )
     parser.add_argument("--steps", type=int, default=16)
+    parser.add_argument("--tensor-elements", type=int, default=DEFAULT_TENSOR_ELEMENTS,
+                        help="Number of elements in each of the two trainable parameters")
+    parser.add_argument("--policy-order", nargs="+", choices=POLICIES,
+                        help="Optional permutation of all policies for repeated measurements")
     parser.add_argument("--checkpoint-every", type=int, default=4)
     parser.add_argument("--change-at", type=int, action="append", help="Repeat to schedule more layout changes")
     parser.add_argument("--output", type=Path, default=Path("runs"))
@@ -345,6 +354,13 @@ def main():
     args = parser.parse_args()
     if args.steps < 2 or not 1 <= args.checkpoint_every <= args.steps:
         parser.error("steps must be at least 2 and include at least one checkpoint")
+    if args.tensor_elements < 1:
+        parser.error("tensor-elements must be positive")
+    if args.policy_order and (
+        args.mode != "all" or len(args.policy_order) != len(POLICIES)
+        or set(args.policy_order) != set(POLICIES)
+    ):
+        parser.error("policy-order requires --mode all and each policy exactly once")
     args.change_at = args.change_at or [7]
     if args.scenario != "stable" and (
         len(set(args.change_at)) != len(args.change_at)
@@ -366,7 +382,7 @@ def main():
         dist.broadcast_object_list(root, src=0)
         directory = Path(root[0])
         scenarios = ("stable", "announced") if args.scenario == "both" else (args.scenario,)
-        policies = POLICIES if args.mode == "all" else (args.mode,)
+        policies = (args.policy_order or POLICIES) if args.mode == "all" else (args.mode,)
         results = [
             run_trial(args, policy, scenario, directory, rank)
             for scenario in scenarios
@@ -377,6 +393,8 @@ def main():
                 "mode": args.mode, "scenario": args.scenario, "steps": args.steps,
                 "checkpoint_every": args.checkpoint_every, "change_at": args.change_at[0],
                 "change_steps": args.change_at,
+                "tensor_elements": args.tensor_elements,
+                "policy_order": list(policies),
             }
             (directory / "config.json").write_text(json.dumps(config, indent=2))
             report = directory / "results.json"
