@@ -162,7 +162,7 @@ def file_checksum(path):
 
 
 def save_checkpoint(directory, step, rank, snapshot, plan, version, *, training,
-                    before_publish=None):
+                    write_shard=torch.save):
     final = directory / f"step-{step:03d}"
     pending = directory / f".step-{step:03d}-pending"
     if rank == 0:
@@ -173,10 +173,8 @@ def save_checkpoint(directory, step, rank, snapshot, plan, version, *, training,
     checksums = {}
     if owned:
         filename = f"rank-{rank}.pt"
-        torch.save(owned, pending / filename)
+        write_shard(owned, pending / filename)
         checksums[filename] = file_checksum(pending / filename)
-    if before_publish is not None:
-        before_publish(rank, step)
     shard_metadata = gather((training.branch_group, checksums))
 
     if rank == 0:
