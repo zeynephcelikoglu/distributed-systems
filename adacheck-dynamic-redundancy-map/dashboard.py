@@ -21,7 +21,7 @@ ASSETS = {
     "/app.css": ("app.css", "text/css"),
     "/app.js": ("app.js", "text/javascript"),
 }
-POLICIES = ("all", "static", "periodic", "adaptive", "full")
+POLICIES = ("all", "static", "static_verified", "periodic", "adaptive", "full")
 SCENARIOS = ("both", "stable", "announced", "unannounced")
 TRIAL_ID = re.compile(r"trial-[a-z0-9_]{8}")
 
@@ -41,9 +41,15 @@ def validate_config(data):
         raise ValueError("Geçerli bir politika ve senaryo seç.")
     steps = integer(data, "steps", 2 if scenario == "stable" else 3, 120)
     interval = integer(data, "checkpoint_every", 1, steps)
-    change_at = 3 if scenario == "stable" else integer(data, "change_at", 3, steps)
+    changes = [] if scenario == "stable" else data.get("change_steps", [data.get("change_at")])
+    if scenario != "stable" and (
+        not isinstance(changes, list) or not changes
+        or any(type(step) is not int or not 3 <= step <= steps for step in changes)
+        or len(set(changes)) != len(changes)
+    ):
+        raise ValueError(f"Değişim adımları 3–{steps} arasında ve birbirinden farklı olmalı.")
     return dict(mode=mode, scenario=scenario, steps=steps,
-                checkpoint_every=interval, change_at=change_at)
+                checkpoint_every=interval, change_steps=sorted(changes))
 
 
 def history():
@@ -92,8 +98,10 @@ class Experiment:
             "--local-addr=127.0.0.1", f"--rdzv-id={uuid4()}",
             "--nproc-per-node=4", str(ROOT / "demo.py"), "--events",
         ]
-        for name, value in config.items():
-            command.extend(("--" + name.replace("_", "-"), str(value)))
+        for name in ("mode", "scenario", "steps", "checkpoint_every"):
+            command.extend(("--" + name.replace("_", "-"), str(config[name])))
+        for step in config["change_steps"]:
+            command.extend(("--change-at", str(step)))
         env = os.environ.copy()
         if sys.platform == "darwin":
             env.setdefault("GLOO_SOCKET_IFNAME", "lo0")
@@ -124,6 +132,8 @@ class Experiment:
             self.logs.append(line)
             if line.startswith("Results: "):
                 self.job["id"] = Path(line.removeprefix("Results: ")).parent.name
+                self.job.update(load_trial(self.job["id"]))
+                self.job["status"] = "running"
             return
         event = json.loads(line.removeprefix("@@adacheck "))
         match event["kind"]:
@@ -171,7 +181,10 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/history":
             self.send_json(history())
         elif self.path == "/api/recovery":
-            paths = sorted(RUNS.glob("recovery-*/recovery.json"), key=lambda p: p.stat().st_mtime)
+            paths = sorted(
+                [*RUNS.glob("recovery-*/recovery.json"), *RUNS.glob("*/recovery-*/recovery.json")],
+                key=lambda p: p.stat().st_mtime,
+            )
             try:
                 report = json.loads(paths[-1].read_text()) if paths else None
                 self.send_json(report)

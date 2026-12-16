@@ -1,7 +1,7 @@
 const $ = (selector) => document.querySelector(selector);
 const form = $("#experiment");
 const history = $("#history");
-const policies = { static: "Sabit", periodic: "Periyodik", adaptive: "Tetiklemeli", full: "Tam kayıt" };
+const policies = { static: "Sabit", static_verified: "Sabit + doğrulama", periodic: "Periyodik", adaptive: "Tetiklemeli", full: "Tam kayıt" };
 const scenarios = { stable: "Sabit yerleşim", announced: "Bildirilen değişim", unannounced: "Bildirimsiz değişim" };
 const number = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const kib = (bytes) => number.format(bytes / 1024) + " KiB";
@@ -53,7 +53,7 @@ function render() {
   if (config) {
     $("#run-caption").append(" · " + config.steps + " adım · " + config.checkpoint_every + " adımda bir kayıt");
     if (shownScenario && shownScenario !== "stable") {
-      $("#run-caption").append(" · Yerleşim değişimi " + config.change_at + ". adım");
+      $("#run-caption").append(" · Yerleşim değişimi " + (config.change_steps || [config.change_at]).join(", ") + ". adım");
     }
   }
 
@@ -78,7 +78,7 @@ function render() {
   $("#bad").classList.toggle("error", failed > 0);
   $("#disk").textContent = rows.length ? kib(rows.reduce((sum, row) => sum + row.bytes_on_disk, 0)) : "—";
   if (!rows.some((row) => keyOf(row) === selected)) {
-    const change = config?.change_at || filtered.find((trial) => trial.layout_step)?.layout_step;
+    const change = config?.change_steps?.[0] || config?.change_at || filtered.find((trial) => trial.layout_step)?.layout_step;
     const comparison = rows.find((row) => row.stale_map)
       || rows.find((row) => change && row.step >= change) || rows[0];
     selected = comparison ? keyOf(comparison) : null;
@@ -88,7 +88,8 @@ function render() {
   renderMap(rows.find((row) => keyOf(row) === selected));
   $("#profiles").textContent = filtered.length
     ? "Profilleme adımları · " + filtered.map((trial) =>
-      policies[trial.policy] + " " + (trial.profiling_steps.join(", ") || "—")).join(" · ")
+      policies[trial.policy] + " " + (trial.profiling_steps.join(", ") || "—")
+      + (trial.hash_scan_steps ? " (" + trial.hash_scan_steps.length + " hash taraması)" : "")).join(" · ")
     : "";
 }
 
@@ -204,7 +205,6 @@ function updateBounds() {
   const fixed = form.elements.scenario.value === "stable";
   form.elements.steps.min = fixed ? 2 : 3;
   form.elements.checkpoint_every.max = steps;
-  form.elements.change_at.max = steps;
   form.elements.change_at.disabled = fixed;
 }
 
@@ -250,7 +250,7 @@ form.onsubmit = async (event) => {
   const config = {
     mode: fields.get("mode"), scenario: fields.get("scenario"),
     steps: Number(fields.get("steps")), checkpoint_every: Number(fields.get("checkpoint_every")),
-    change_at: Number(fields.get("change_at")),
+    change_steps: fields.get("change_at")?.split(",").map(Number) || [],
   };
   try {
     await api("/api/run", {
@@ -282,7 +282,8 @@ history.onchange = async () => {
 
 api("/api/recovery").then((report) => {
   $("#recovery").textContent = report
-    ? "İşçi " + report.failed_rank + ", " + report.failure_step + ". adımda durdu. "
+    ? (report.fault ? ({ after: "Kayıttan sonra çıkış", during: "Yazım sırasında çıkış", corrupt: "Bozuk dosya", missing: "Eksik dosya" }[report.fault] + ". ") : "")
+      + "İşçi " + report.failed_rank + ", " + report.failure_step + ". adımda durdu. "
       + "Grup " + report.restored_checkpoint_step + ". adımdaki kayıttan başladı. "
       + report.replayed_steps.join(" ve ") + ". adımlar yeniden işlendi. "
       + report.compared_at_step + ". adımda " + (report.mismatched_ranks.length

@@ -83,3 +83,6 @@ pre { max-height: 340px; overflow: auto; font-size: 12px; color: var(--muted); w
 
 .full { --policy: #a8c7f1; }
 #recovery { margin-top: 9px; }
+
+.static_verified { --policy: #ff9ca8; }
+.bar { width: min(17%, 25px); }
