@@ -1,0 +1,1238 @@
+[
+  {
+    "scenario": "unannounced",
+    "policy": "static",
+    "profiling_steps": [
+      1,
+      2
+    ],
+    "hash_scan_steps": [
+      1,
+      2
+    ],
+    "timing_by_rank_ms": [
+      {
+        "tensor_hash_ms": 1.6367909993277863,
+        "hash_exchange_ms": 5.887167000764748,
+        "validation_logic_ms": 0.0,
+        "write_ms": 72.0521679995727
+      },
+      {
+        "tensor_hash_ms": 1.5900830003374722,
+        "hash_exchange_ms": 5.977541997708613,
+        "validation_logic_ms": 0.0,
+        "write_ms": 72.1529139973427
+      },
+      {
+        "tensor_hash_ms": 1.659292000113055,
+        "hash_exchange_ms": 5.79637500050012,
+        "validation_logic_ms": 0.0,
+        "write_ms": 70.87208200209716
+      },
+      {
+        "tensor_hash_ms": 1.6880429993761936,
+        "hash_exchange_ms": 5.90158200066071,
+        "validation_logic_ms": 0.0,
+        "write_ms": 71.98791599876131
+      }
+    ],
+    "profile_ms_rank0": 7.551,
+    "checkpoints": [
+      {
+        "step": 4,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 7.465,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.535
+      },
+      {
+        "step": 8,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42410,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.946,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.692
+      },
+      {
+        "step": 12,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 5.489,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.481
+      },
+      {
+        "step": 16,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 5.204,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.638
+      },
+      {
+        "step": 20,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 3.911,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.399
+      },
+      {
+        "step": 24,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.158,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.565
+      },
+      {
+        "step": 28,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.416,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.513
+      },
+      {
+        "step": 32,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.053,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.568
+      },
+      {
+        "step": 36,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.773,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.358
+      },
+      {
+        "step": 40,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.093,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.439
+      },
+      {
+        "step": 44,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 3.941,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.364
+      },
+      {
+        "step": 48,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 3.594,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.671
+      },
+      {
+        "step": 52,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 3.767,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.701
+      },
+      {
+        "step": 56,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.319,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.743
+      },
+      {
+        "step": 60,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 3.741,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.46
+      },
+      {
+        "step": 64,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [
+          1,
+          3
+        ],
+        "write_ms": 4.181,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.79
+      }
+    ]
+  },
+  {
+    "scenario": "unannounced",
+    "policy": "static_verified",
+    "profiling_steps": [
+      1,
+      2
+    ],
+    "hash_scan_steps": [
+      1,
+      2,
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36,
+      40,
+      44,
+      48,
+      52,
+      56,
+      60,
+      64
+    ],
+    "timing_by_rank_ms": [
+      {
+        "tensor_hash_ms": 5.518165000466979,
+        "hash_exchange_ms": 27.813501001219265,
+        "validation_logic_ms": 0.19145800251862966,
+        "write_ms": 69.4886650016997
+      },
+      {
+        "tensor_hash_ms": 5.8175810027023545,
+        "hash_exchange_ms": 27.839874997880543,
+        "validation_logic_ms": 0.22241699662117753,
+        "write_ms": 68.87675099642365
+      },
+      {
+        "tensor_hash_ms": 5.807333998745889,
+        "hash_exchange_ms": 27.617541005383828,
+        "validation_logic_ms": 0.18708200150285847,
+        "write_ms": 68.7275409927679
+      },
+      {
+        "tensor_hash_ms": 5.889707999813254,
+        "hash_exchange_ms": 27.75687400571769,
+        "validation_logic_ms": 0.18754100346995983,
+        "write_ms": 68.88949899803265
+      }
+    ],
+    "profile_ms_rank0": 3.964,
+    "checkpoints": [
+      {
+        "step": 4,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.586,
+        "validation_ms": 1.929,
+        "restore_read_ms": 1.621
+      },
+      {
+        "step": 8,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71418,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 5.122,
+        "validation_ms": 1.927,
+        "restore_read_ms": 1.756
+      },
+      {
+        "step": 12,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.614,
+        "validation_ms": 1.911,
+        "restore_read_ms": 1.707
+      },
+      {
+        "step": 16,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 5.223,
+        "validation_ms": 1.846,
+        "restore_read_ms": 1.798
+      },
+      {
+        "step": 20,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.516,
+        "validation_ms": 1.941,
+        "restore_read_ms": 1.863
+      },
+      {
+        "step": 24,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.343,
+        "validation_ms": 1.975,
+        "restore_read_ms": 1.442
+      },
+      {
+        "step": 28,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.687,
+        "validation_ms": 1.89,
+        "restore_read_ms": 1.69
+      },
+      {
+        "step": 32,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.148,
+        "validation_ms": 1.734,
+        "restore_read_ms": 1.435
+      },
+      {
+        "step": 36,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.152,
+        "validation_ms": 1.694,
+        "restore_read_ms": 1.478
+      },
+      {
+        "step": 40,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 3.857,
+        "validation_ms": 1.873,
+        "restore_read_ms": 1.545
+      },
+      {
+        "step": 44,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 3.954,
+        "validation_ms": 1.903,
+        "restore_read_ms": 1.508
+      },
+      {
+        "step": 48,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.092,
+        "validation_ms": 1.774,
+        "restore_read_ms": 1.514
+      },
+      {
+        "step": 52,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 3.99,
+        "validation_ms": 1.689,
+        "restore_read_ms": 1.535
+      },
+      {
+        "step": 56,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 3.838,
+        "validation_ms": 1.731,
+        "restore_read_ms": 1.56
+      },
+      {
+        "step": 60,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 4.464,
+        "validation_ms": 2.01,
+        "restore_read_ms": 1.671
+      },
+      {
+        "step": 64,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71419,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 3.901,
+        "validation_ms": 1.76,
+        "restore_read_ms": 1.501
+      }
+    ]
+  },
+  {
+    "scenario": "unannounced",
+    "policy": "periodic",
+    "profiling_steps": [
+      1,
+      2,
+      5,
+      6,
+      9,
+      10,
+      13,
+      14,
+      17,
+      18,
+      21,
+      22,
+      25,
+      26,
+      29,
+      30,
+      33,
+      34,
+      37,
+      38,
+      41,
+      42,
+      45,
+      46,
+      49,
+      50,
+      53,
+      54,
+      57,
+      58,
+      61,
+      62
+    ],
+    "hash_scan_steps": [
+      1,
+      2,
+      4,
+      5,
+      6,
+      8,
+      9,
+      10,
+      12,
+      13,
+      14,
+      16,
+      17,
+      18,
+      20,
+      21,
+      22,
+      24,
+      25,
+      26,
+      28,
+      29,
+      30,
+      32,
+      33,
+      34,
+      36,
+      37,
+      38,
+      40,
+      41,
+      42,
+      44,
+      45,
+      46,
+      48,
+      49,
+      50,
+      52,
+      53,
+      54,
+      56,
+      57,
+      58,
+      60,
+      61,
+      62,
+      64
+    ],
+    "timing_by_rank_ms": [
+      {
+        "tensor_hash_ms": 14.737625991983805,
+        "hash_exchange_ms": 78.11400001082802,
+        "validation_logic_ms": 0.17883500004245434,
+        "write_ms": 65.64983399766788
+      },
+      {
+        "tensor_hash_ms": 15.30654399357445,
+        "hash_exchange_ms": 77.89399800276442,
+        "validation_logic_ms": 0.1840860004449496,
+        "write_ms": 63.8012079980399
+      },
+      {
+        "tensor_hash_ms": 15.173833005974302,
+        "hash_exchange_ms": 77.95670900122786,
+        "validation_logic_ms": 0.18054100110020954,
+        "write_ms": 63.995251006417675
+      },
+      {
+        "tensor_hash_ms": 15.341296006226912,
+        "hash_exchange_ms": 78.63641799667676,
+        "validation_logic_ms": 0.18316699970455375,
+        "write_ms": 63.54533799822093
+      }
+    ],
+    "profile_ms_rank0": 62.766,
+    "checkpoints": [
+      {
+        "step": 4,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.768,
+        "validation_ms": 1.777,
+        "restore_read_ms": 1.37
+      },
+      {
+        "step": 8,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71418,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 5.253,
+        "validation_ms": 1.805,
+        "restore_read_ms": 1.971
+      },
+      {
+        "step": 12,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.003,
+        "validation_ms": 1.867,
+        "restore_read_ms": 1.447
+      },
+      {
+        "step": 16,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.632,
+        "validation_ms": 1.718,
+        "restore_read_ms": 1.468
+      },
+      {
+        "step": 20,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.728,
+        "validation_ms": 1.653,
+        "restore_read_ms": 1.74
+      },
+      {
+        "step": 24,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.779,
+        "validation_ms": 1.641,
+        "restore_read_ms": 1.462
+      },
+      {
+        "step": 28,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.671,
+        "validation_ms": 1.716,
+        "restore_read_ms": 1.496
+      },
+      {
+        "step": 32,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.724,
+        "validation_ms": 1.714,
+        "restore_read_ms": 1.677
+      },
+      {
+        "step": 36,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.733,
+        "validation_ms": 1.808,
+        "restore_read_ms": 2.227
+      },
+      {
+        "step": 40,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.83,
+        "validation_ms": 1.764,
+        "restore_read_ms": 1.427
+      },
+      {
+        "step": 44,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.153,
+        "validation_ms": 1.827,
+        "restore_read_ms": 1.965
+      },
+      {
+        "step": 48,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.479,
+        "validation_ms": 2.026,
+        "restore_read_ms": 1.631
+      },
+      {
+        "step": 52,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.1,
+        "validation_ms": 1.917,
+        "restore_read_ms": 1.757
+      },
+      {
+        "step": 56,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.135,
+        "validation_ms": 1.808,
+        "restore_read_ms": 1.864
+      },
+      {
+        "step": 60,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.369,
+        "validation_ms": 3.745,
+        "restore_read_ms": 2.737
+      },
+      {
+        "step": 64,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.294,
+        "validation_ms": 1.892,
+        "restore_read_ms": 1.688
+      }
+    ]
+  },
+  {
+    "scenario": "unannounced",
+    "policy": "adaptive",
+    "profiling_steps": [
+      1,
+      2,
+      9,
+      10
+    ],
+    "hash_scan_steps": [
+      1,
+      2,
+      4,
+      8,
+      9,
+      10,
+      12,
+      16,
+      20,
+      24,
+      28,
+      32,
+      36,
+      40,
+      44,
+      48,
+      52,
+      56,
+      60,
+      64
+    ],
+    "timing_by_rank_ms": [
+      {
+        "tensor_hash_ms": 6.3467519994446775,
+        "hash_exchange_ms": 32.56087299632782,
+        "validation_logic_ms": 0.19737499496841338,
+        "write_ms": 68.04204199761443
+      },
+      {
+        "tensor_hash_ms": 6.649081997238682,
+        "hash_exchange_ms": 32.42625000166299,
+        "validation_logic_ms": 0.18849999651138205,
+        "write_ms": 67.45445799788286
+      },
+      {
+        "tensor_hash_ms": 6.605122000109986,
+        "hash_exchange_ms": 32.338001004973194,
+        "validation_logic_ms": 0.18837600509868935,
+        "write_ms": 67.43162399652647
+      },
+      {
+        "tensor_hash_ms": 6.673998997939634,
+        "hash_exchange_ms": 32.47871000166924,
+        "validation_logic_ms": 0.18383400129096117,
+        "write_ms": 67.41137399512809
+      }
+    ],
+    "profile_ms_rank0": 7.975,
+    "checkpoints": [
+      {
+        "step": 4,
+        "map_version": 1,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 5.338,
+        "validation_ms": 1.998,
+        "restore_read_ms": 2.242
+      },
+      {
+        "step": 8,
+        "map_version": 1,
+        "copies": 5,
+        "bytes_on_disk": 71418,
+        "stale_map": true,
+        "mismatched_ranks": [],
+        "write_ms": 5.368,
+        "validation_ms": 2.008,
+        "restore_read_ms": 1.783
+      },
+      {
+        "step": 12,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.002,
+        "validation_ms": 2.097,
+        "restore_read_ms": 1.609
+      },
+      {
+        "step": 16,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.152,
+        "validation_ms": 2.084,
+        "restore_read_ms": 1.548
+      },
+      {
+        "step": 20,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.155,
+        "validation_ms": 1.878,
+        "restore_read_ms": 1.523
+      },
+      {
+        "step": 24,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.969,
+        "validation_ms": 1.867,
+        "restore_read_ms": 1.939
+      },
+      {
+        "step": 28,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.114,
+        "validation_ms": 2.0,
+        "restore_read_ms": 1.719
+      },
+      {
+        "step": 32,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.979,
+        "validation_ms": 1.874,
+        "restore_read_ms": 1.672
+      },
+      {
+        "step": 36,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.55,
+        "validation_ms": 2.687,
+        "restore_read_ms": 1.83
+      },
+      {
+        "step": 40,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.201,
+        "validation_ms": 2.028,
+        "restore_read_ms": 1.811
+      },
+      {
+        "step": 44,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.48,
+        "validation_ms": 1.886,
+        "restore_read_ms": 1.622
+      },
+      {
+        "step": 48,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.604,
+        "validation_ms": 1.697,
+        "restore_read_ms": 1.526
+      },
+      {
+        "step": 52,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.832,
+        "validation_ms": 1.656,
+        "restore_read_ms": 1.527
+      },
+      {
+        "step": 56,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 3.686,
+        "validation_ms": 1.815,
+        "restore_read_ms": 1.42
+      },
+      {
+        "step": 60,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.326,
+        "validation_ms": 1.9,
+        "restore_read_ms": 1.447
+      },
+      {
+        "step": 64,
+        "map_version": 2,
+        "copies": 3,
+        "bytes_on_disk": 42411,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 4.288,
+        "validation_ms": 1.703,
+        "restore_read_ms": 1.593
+      }
+    ]
+  },
+  {
+    "scenario": "unannounced",
+    "policy": "full",
+    "profiling_steps": [],
+    "hash_scan_steps": [],
+    "timing_by_rank_ms": [
+      {
+        "tensor_hash_ms": 0.0,
+        "hash_exchange_ms": 0.0,
+        "validation_logic_ms": 0.0,
+        "write_ms": 117.66437399819552
+      },
+      {
+        "tensor_hash_ms": 0.0,
+        "hash_exchange_ms": 0.0,
+        "validation_logic_ms": 0.0,
+        "write_ms": 114.34000000008382
+      },
+      {
+        "tensor_hash_ms": 0.0,
+        "hash_exchange_ms": 0.0,
+        "validation_logic_ms": 0.0,
+        "write_ms": 114.92991699742561
+      },
+      {
+        "tensor_hash_ms": 0.0,
+        "hash_exchange_ms": 0.0,
+        "validation_logic_ms": 0.0,
+        "write_ms": 114.69395899985102
+      }
+    ],
+    "profile_ms_rank0": 0.0,
+    "checkpoints": [
+      {
+        "step": 4,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.949,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.866
+      },
+      {
+        "step": 8,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110718,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.42,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.729
+      },
+      {
+        "step": 12,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 5.773,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.64
+      },
+      {
+        "step": 16,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 5.293,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.625
+      },
+      {
+        "step": 20,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 5.497,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.553
+      },
+      {
+        "step": 24,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.339,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.728
+      },
+      {
+        "step": 28,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 10.831,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.658
+      },
+      {
+        "step": 32,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 7.237,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.654
+      },
+      {
+        "step": 36,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 10.629,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.402
+      },
+      {
+        "step": 40,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 9.866,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.13
+      },
+      {
+        "step": 44,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.371,
+        "validation_ms": 0.0,
+        "restore_read_ms": 1.928
+      },
+      {
+        "step": 48,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.13,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.083
+      },
+      {
+        "step": 52,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 11.292,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.348
+      },
+      {
+        "step": 56,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.44,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.051
+      },
+      {
+        "step": 60,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.149,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.14
+      },
+      {
+        "step": 64,
+        "map_version": 0,
+        "copies": 8,
+        "bytes_on_disk": 110719,
+        "stale_map": false,
+        "mismatched_ranks": [],
+        "write_ms": 6.448,
+        "validation_ms": 0.0,
+        "restore_read_ms": 2.513
+      }
+    ]
+  }
+]
