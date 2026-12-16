@@ -1,7 +1,7 @@
 {
   "fault": "during",
   "rejected_checkpoints": [],
-  "failed_rank": 2,
+  "failed_rank": 0,
   "failure_step": 10,
   "restored_checkpoint_step": 8,
   "restart_count": 1,
@@ -10,5 +10,12 @@
     10
   ],
   "compared_at_step": 12,
-  "mismatched_ranks": []
+  "mismatched_ranks": [],
+  "partial_write": {
+    "shard": ".step-010-pending/rank-0.pt",
+    "bytes_written": 13798,
+    "complete_archive_bytes": 27597,
+    "published": false,
+    "readable": false
+  }
 }

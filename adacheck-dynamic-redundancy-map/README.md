@@ -74,7 +74,7 @@ Bu deney 8. adımda doğrulanmış bir checkpoint yazar, 10. adımda işçi 2'yi
 python3 recovery_demo.py --output "runs/recovery-$(date +%Y%m%d-%H%M%S)"
 ```
 
-İlk grup kontrollü arıza sırasında `exitcode: 42` ve `ChildFailedError` yazar. Betik arıza kaydını doğruladıktan sonra yeni grubu açar. Son `recovery.json` raporunda `mismatched_ranks: []` kesintisiz eğitimle eşleşmeyi gösterir. Dashboard açıldığında en son kurtarma raporunu gösterir. Varsayılan `after` senaryosu tamamlanmış kayıttan sonra süreç çıkışını sınar. `--fault during` seçeneği 10. adımın kaydı yayımlanmadan işçiyi durdurur. `--fault corrupt` yayımlanmış bir dosyayı değiştirir, `--fault missing` dosyayı kaldırır. Bütün işçiler okunabilen son checkpoint üzerinde anlaşır. Yeni manifest işçi gruplarını, yerleşim durumunu ve dosyaların SHA-256 özetlerini içerir. Eski manifestlerle normal okuma desteklenir. Ölçümde yazım süresi dosya özetini hesaplamayı, diskten okuma süresi dosya özetini doğrulamayı da içerir.
+İlk grup kontrollü arıza sırasında `exitcode: 42` ve `ChildFailedError` yazar. Betik arıza kaydını doğruladıktan sonra yeni grubu açar. Son `recovery.json` raporunda `mismatched_ranks: []` kesintisiz eğitimle eşleşmeyi gösterir. Dashboard açıldığında en son kurtarma raporunu gösterir. Varsayılan `after` senaryosu tamamlanmış kayıttan sonra süreç çıkışını sınar. `--fault during` seçildiğinde 10. adımda rank 0 kendi shard dosyasına arşivin yarısını yazıp diske aktardıktan sonra durur. Bekleyen klasörde yarım dosya kalır ve bu checkpoint yayımlanmaz. `--fault corrupt` yayımlanmış bir dosyayı değiştirir, `--fault missing` dosyayı kaldırır. Bütün işçiler okunabilen son checkpoint üzerinde anlaşır. Yeni manifest işçi gruplarını, yerleşim durumunu ve dosyaların SHA-256 özetlerini içerir. Eski manifestlerle normal okuma desteklenir. Ölçümde yazım süresi dosya özetini hesaplamayı, diskten okuma süresi dosya özetini doğrulamayı da içerir.
 
 ## Sonuçları karşılaştırma
 
@@ -116,3 +116,32 @@ Dört arıza koşusu da 8. adımdaki checkpoint’e döndü ve 12. adımda uyuş
 Dashboard’da **Yerleşim değişim adımları** kutusuna `6, 14` gibi bir liste girilebilir. Terminalde aynı iş için `--change-at 6 --change-at 14` yazılır. Küçük testleri PyTorch kurulu ortamda `python3 -m unittest -v test_adacheck` ile çalıştır.
 
 Prototip iki adet 1024 elemanlı parametreyi, deterministik eğitim girdilerini ve bir yerel diski kullanır. RNG durumu ve veri imleci checkpoint’e dahil değildir. Ayrı arıza alanlarına yayılmış yedekler, gerçek ZeRO/EP düzenleri ve AdaCheck’in uzak optimizer’ı bu ölçümlerin kapsamı dışındadır.
+
+## Tekrarlı ölçüm ve yarım yazım testi
+
+`demo.py --tensor-elements N` iki yapay parametrenin her birine `N` eleman verir. Varsayılan 1024'tür. Adam momentleri parametreyle birlikte büyür. Aşağıdaki karşılaştırma 64 adım, 4 adımda bir checkpoint ve 7. adımda bildirimsiz yerleşim değişimi kullanır.
+
+```bash
+python3 benchmark.py --tensor-elements 1024 65536 262144 --repeats 3 --output runs/scaling-benchmark.json
+```
+
+Her tekrar dört Gloo işçisiyle yeni bir süreç grubu başlatır. Politika sırası tekrarlar arasında döner. Geçici checkpoint dosyaları her tekrardan sonra temizlenir. Rapor her tekrarın ham sonuçlarını, sürelerin medyanını ve gözlenen aralığı içerir. Hash, paylaşım ve yazım süreleri işçi başına birikimli sürelerin ortalamasıdır. `trial_wall_ms` dört işçinin en uzun koşu süresidir ve diskten geri okuma ile bayt karşılaştırmasını da içerir. [Ölçekleme sonuçları](results/scaling-benchmark.json)
+
+Üç tekrarın medyanları aşağıdadır. Yazım süresi shard checksum hesabını ve işçiler arası senkronizasyonu içerir.
+
+| Tensör başına eleman | Tetiklemeli hash + paylaşım (ms) | Yazım, tetiklemeli / tam (ms) | Disk, tetiklemeli / tam (MiB) |
+| ---: | ---: | ---: | ---: |
+| 1.024 | 34,2 | 56,4 / 59,9 | 0,67 / 1,69 |
+| 65.536 | 189,3 | 450,6 / 752,3 | 37,59 / 96,19 |
+| 262.144 | 659,3 | 1.272,2 / 3.214,8 | 150,09 / 384,19 |
+
+Tetiklemeli ve periyodik politikalar her boyutta 50 durum paketi üretti. Tetiklemeli politika 20, periyodik politika 48 hash taraması yaptı. Sabit + doğrulama 78, tam kayıt 128 paket üretti. En büyük boyda tetiklemeli politika tam kayda göre yaklaşık %61 daha az alan kullandı. Hash, paylaşım, doğrulama ve yazım toplamının medyanı küçük boyda tam kayıtta daha düşüktü. Orta ve büyük boyda bu toplam tetiklemeli politikada daha düşüktü. Ölçümler CPU üzerinde iki yapay tensörle alındı.
+
+Uçtan uca test, dört işçinin diske yazdığı ağırlıkları ve Adam durumlarını geri okur ve canlı durumlarla bayt düzeyinde karşılaştırır. Ayrı test, shard yazan rank 0'ın yarım arşiv bıraktığını ve kurtarmanın önceki sağlam kaydı kullandığını kontrol eder.
+
+```bash
+python3 -m unittest -v test_adacheck test_adacheck_e2e
+python3 recovery_demo.py --fault during --output "runs/recovery-writer-$(date +%Y%m%d-%H%M%S)"
+```
+
+Arıza deneyinde yarım shard'ın boyutu ve okunamadığı kurtarma başlamadan doğrulanır. [Yazım sırasında arıza raporu](results/recovery-during.json)
