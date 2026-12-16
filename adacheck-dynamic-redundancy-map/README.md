@@ -61,6 +61,8 @@ VS Code’da **Tasks: Run Task** komutundan **AdaCheck dashboard’unu aç** gö
 
 Senaryoyu, politikayı, toplam adım sayısını, checkpoint aralığını ve yerleşim değişimi adımını seç. **Deneyi çalıştır** yeni bir dört işçili PyTorch işlemi başlatır. Ayarlar yeni deneye uygulanır. Dashboard çalışırken checkpoint boyutu, paket sayısı, yazma süresi ve geri yükleme sonucu güncellenir. Grafikten veya tablodan bir adım seçerek kayıt manifestindeki işçi eşleşmelerini görebilirsin. **Deney geçmişi** terminalden ve panelden tamamlanan çalıştırmaları açar. Canlı terminal alanı panelin başlattığı son çalıştırmayı gösterir.
 
+Canlı demoyu başlatmadan önce sol formda **Bildirimsiz değişim**, **Beş politikayı karşılaştır**, toplam **64** adım, kayıt aralığı **4** ve değişim adımı **7** seç. Geçmişten bir kayıt seçmek formun değerlerini değiştirmez. **Deney durdu** görünürse hata ayrıntıları için **Canlı terminal çıktısı** bölümünü aç.
+
 Harita hücresindeki **Kendi kaydı**, ilgili işçinin o paketi yazdığını gösterir. **İşçi 0** gibi bir değer paketin o işçinin dosyasından okunduğunu belirtir. **Grup ayrıldı** bir kopya adayı artık eşleşmediği için kontrolün onu bağımsız bir paket olarak kaydettiğini gösterir.
 
 
@@ -85,7 +87,7 @@ python3 recovery_demo.py --output "runs/recovery-$(date +%Y%m%d-%H%M%S)"
 
 ## Doğrulama ile yenilemenin etkisini ayırma
 
-Bildirimsiz değişim için 64 adım, kayıt aralığı 4 ve değişim adımı 7 seç. **Beş politikayı karşılaştır** seçeneğiyle her politika 16 checkpoint alır. Aynı deneyi üç kez çalıştırdık. Sayımlar üçünde de aynı çıktı.
+Bildirimsiz değişim için 64 adım, kayıt aralığı 4 ve değişim adımı 7 seç. **Beş politikayı karşılaştır** seçeneğiyle her politika 16 checkpoint alır. Aşağıdaki değerler depoda arşivlenen tek koşuya aittir.
 
 | Politika | Hatalı kayıt | Toplam paket | Hash taraması |
 | --- | ---: | ---: | ---: |
@@ -96,6 +98,20 @@ Bildirimsiz değişim için 64 adım, kayıt aralığı 4 ve değişim adımı 7
 | Tam kayıt | 0 | 128 | 0 |
 
 Hash taraması, tensör özetlerinin çıkarılıp paylaşılmasıdır. Profilleme ve doğrulama aynı adıma denk gelirse bir tarama sayılır. Süre raporu her işçinin tüm koşudaki birikimli tensör hash, hash paylaşımı, doğrulama ve yazım sürelerini ayrı saklar. Her koşunun `results.json` dosyasındaki `timing_by_rank_ms` dizisi, dört işçinin birikimli sürelerini verir. İşçiler eşzamanlı çalıştığı için işçi ortalaması toplam geçen eğitim süresi yerine kullanılamaz.
+
+Aşağıdaki süreler tek koşuda dört işçinin birikimli sürelerinin ortalamasıdır. Disk boyutu, politikanın 16 checkpoint boyunca yazdığı toplamdır.
+
+| Politika | Hash + paylaşım (ms) | Yazılan boyut (KiB) | Yazım (ms) |
+| --- | ---: | ---: | ---: |
+| Periyodik | 93,3 | 691 | 64,2 |
+| Tetiklemeli | 39,0 | 691 | 67,6 |
+| Sabit + doğrulama | 33,5 | 1.088 | 69,0 |
+
+Tetiklemeli politika periyodiğe göre daha az hash işi yaptı. Sabit + doğrulamaya göre yaklaşık %36 daha az disk kullandı. Tetiklemeli ve Sabit + doğrulama yazım süreleri birbirine yakın ve tek koşuya ait.
+
+Ham süreler ve checkpoint ölçümleri [results.json](results/results.json) dosyasında, panelin görünümü [dashboard.png](results/dashboard.png) dosyasında.
+
+Dört arıza koşusu da 8. adımdaki checkpoint’e döndü ve 12. adımda uyuşmayan işçi kalmadı. [Kayıttan sonra](results/recovery-after.json) · [Yazım sırasında](results/recovery-during.json) · [Bozuk dosya](results/recovery-corrupt.json) · [Eksik dosya](results/recovery-missing.json)
 
 Dashboard’da **Yerleşim değişim adımları** kutusuna `6, 14` gibi bir liste girilebilir. Terminalde aynı iş için `--change-at 6 --change-at 14` yazılır. Küçük testleri PyTorch kurulu ortamda `python3 -m unittest -v test_adacheck` ile çalıştır.
 
