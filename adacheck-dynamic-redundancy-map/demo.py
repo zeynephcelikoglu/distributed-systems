@@ -12,8 +12,8 @@ import torch
 import torch.distributed as dist
 
 
-POLICIES = ("static", "periodic", "adaptive")
-AVAILABLE_POLICIES = (*POLICIES, "full")
+POLICIES = ("static", "static_verified", "periodic", "adaptive", "full")
+VERIFIED_POLICIES = ("static_verified", "periodic", "adaptive")
 STATE_NAMES = ("shared", "branch")
 WORLD_SIZE = 4
 
@@ -105,6 +105,7 @@ class ToyTraining:
             for name, weight in self.weights.items()
         }
         self.branch_group = rank // 2
+        self.alternate_layout = False
 
     def state(self, name):
         return {
@@ -112,8 +113,9 @@ class ToyTraining:
             **self.optimizers[name].state[self.weights[name]],
         }
 
-    def load_snapshot(self, snapshot, *, migrated):
-        self.branch_group = self.rank % 2 if migrated else self.rank // 2
+    def load_snapshot(self, snapshot, *, branch_group, alternate_layout):
+        self.branch_group = branch_group
+        self.alternate_layout = alternate_layout
         with torch.no_grad():
             for name, tensors in snapshot.items():
                 weight = self.weights[name]
@@ -126,7 +128,8 @@ class ToyTraining:
         # Move the two branches, including their Adam state, as a controlled event.
         # Before: ranks [0,1] and [2,3]. After: ranks [0,2] and [1,3].
         all_branches = gather(self.state("branch"))
-        self.branch_group = self.rank % 2
+        self.alternate_layout = not self.alternate_layout
+        self.branch_group = self.rank % 2 if self.alternate_layout else self.rank // 2
         source = all_branches[0 if self.branch_group == 0 else 3]
         weight = self.weights["branch"]
         with torch.no_grad():
@@ -150,7 +153,16 @@ class ToyTraining:
         return {name: self.state(name) for name in STATE_NAMES}
 
 
-def save_checkpoint(directory, step, rank, snapshot, plan, version):
+def file_checksum(path):
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def save_checkpoint(directory, step, rank, snapshot, plan, version, *, training,
+                    before_publish=None):
     final = directory / f"step-{step:03d}"
     pending = directory / f".step-{step:03d}-pending"
     if rank == 0:
@@ -158,12 +170,24 @@ def save_checkpoint(directory, step, rank, snapshot, plan, version):
     dist.barrier()
 
     owned = {name: state for name, state in snapshot.items() if plan[name][rank] == rank}
+    checksums = {}
     if owned:
-        torch.save(owned, pending / f"rank-{rank}.pt")
-    dist.barrier()
+        filename = f"rank-{rank}.pt"
+        torch.save(owned, pending / filename)
+        checksums[filename] = file_checksum(pending / filename)
+    if before_publish is not None:
+        before_publish(rank, step)
+    shard_metadata = gather((training.branch_group, checksums))
 
     if rank == 0:
-        manifest = {"step": step, "map_version": version, "representatives": plan}
+        manifest = {
+            "step": step, "map_version": version, "representatives": plan,
+            "layout": {
+                "branch_groups": [group for group, _ in shard_metadata],
+                "alternate": training.alternate_layout,
+            },
+            "sha256": {name: value for _, files in shard_metadata for name, value in files.items()},
+        }
         (pending / "manifest.json").write_text(json.dumps(manifest, indent=2))
         pending.rename(final)
     dist.barrier()
@@ -177,9 +201,11 @@ def restore_checkpoint(directory, rank):
     for name, owners in manifest["representatives"].items():
         owner = owners[rank]
         if owner not in rank_to_state:
-            rank_to_state[owner] = torch.load(
-                directory / f"rank-{owner}.pt", map_location="cpu", weights_only=True
-            )
+            filename = f"rank-{owner}.pt"
+            path = directory / filename
+            if "sha256" in manifest and manifest["sha256"].get(filename) != file_checksum(path):
+                raise ValueError(f"Checkpoint checksum mismatch: {path}")
+            rank_to_state[owner] = torch.load(path, map_location="cpu", weights_only=True)
         restored[name] = rank_to_state[owner][name]
     return restored
 
@@ -216,9 +242,11 @@ def run_trial(args, policy, scenario, directory, rank):
     profile_steps = []
     profile_ms = 0.0
     checkpoint_rows = []
+    scan_steps = []
+    hash_ms = hash_exchange_ms = write_total_ms = validation_total_ms = 0.0
 
     for step in range(1, args.steps + 1):
-        if scenario != "stable" and step == args.change_at:
+        if scenario != "stable" and step in args.change_at:
             training.migrate_branches()
             if rank == 0:
                 emit_event(args, "layout", step=step)
@@ -231,11 +259,16 @@ def run_trial(args, policy, scenario, directory, rank):
         due = step % args.checkpoint_every == 0
         snapshot = training.snapshot()
         profiling = step == profiler.next_step
-        checking = due and policy in ("periodic", "adaptive")
+        checking = due and policy in VERIFIED_POLICIES
         check_ms = 0.0
         if profiling or checking:
             scan_start = perf_counter()
-            current = gather({name: fingerprint(state) for name, state in snapshot.items()})
+            local_hashes = {name: fingerprint(state) for name, state in snapshot.items()}
+            hash_done = perf_counter()
+            current = gather(local_hashes)
+            scan_steps.append(step)
+            hash_ms += (hash_done - scan_start) * 1000
+            hash_exchange_ms += (perf_counter() - hash_done) * 1000
         if profiling:
             profile_steps.append(step)
             candidate = profiler.observe(step, current)
@@ -253,10 +286,13 @@ def run_trial(args, policy, scenario, directory, rank):
             saved_plan = validate_replicas(plan, current) if checking else plan
             stale = saved_plan != plan
             if checking:
-                check_ms += (perf_counter() - check_start) * 1000
+                validation_elapsed = (perf_counter() - check_start) * 1000
+                check_ms += validation_elapsed
+                validation_total_ms += validation_elapsed
             checkpoint_start = perf_counter()
-            path = save_checkpoint(directory, step, rank, snapshot, saved_plan, version)
+            path = save_checkpoint(directory, step, rank, snapshot, saved_plan, version, training=training)
             write_ms = (perf_counter() - checkpoint_start) * 1000
+            write_total_ms += write_ms
 
             # The demo audits against the live tensors. Recovery itself reads only the files.
             read_start = perf_counter()
@@ -279,13 +315,19 @@ def run_trial(args, policy, scenario, directory, rank):
                 print(json.dumps(row), flush=True)
                 emit_event(args, "checkpoint", row={**row, "representatives": saved_plan})
 
-            if step + 2 <= args.steps and (policy == "periodic" or stale):
+            if step + 2 <= args.steps and (policy == "periodic" or (policy == "adaptive" and stale)):
                 profiler.schedule(step + 1)
 
+    timing_by_rank = gather({
+        "tensor_hash_ms": hash_ms, "hash_exchange_ms": hash_exchange_ms,
+        "validation_logic_ms": validation_total_ms, "write_ms": write_total_ms,
+    })
     return {
         "scenario": scenario,
         "policy": policy,
         "profiling_steps": profile_steps,
+        "hash_scan_steps": scan_steps,
+        "timing_by_rank_ms": timing_by_rank,
         "profile_ms_rank0": round(profile_ms, 3),
         "checkpoints": checkpoint_rows,
     }
@@ -293,20 +335,25 @@ def run_trial(args, policy, scenario, directory, rank):
 
 def main():
     parser = argparse.ArgumentParser(description="AdaCheck replica-map refresh demo")
-    parser.add_argument("--mode", choices=("all", *AVAILABLE_POLICIES), default="all")
+    parser.add_argument("--mode", choices=("all", *POLICIES), default="all")
     parser.add_argument(
         "--scenario", choices=("both", "stable", "announced", "unannounced"), default="both"
     )
     parser.add_argument("--steps", type=int, default=16)
     parser.add_argument("--checkpoint-every", type=int, default=4)
-    parser.add_argument("--change-at", type=int, default=7)
+    parser.add_argument("--change-at", type=int, action="append", help="Repeat to schedule more layout changes")
     parser.add_argument("--output", type=Path, default=Path("runs"))
     parser.add_argument("--events", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.steps < 2 or not 1 <= args.checkpoint_every <= args.steps:
         parser.error("steps must be at least 2 and include at least one checkpoint")
-    if args.scenario != "stable" and not 3 <= args.change_at <= args.steps:
-        parser.error("change-at must be between step 3 and the last step")
+    args.change_at = args.change_at or [7]
+    if args.scenario != "stable" and (
+        len(set(args.change_at)) != len(args.change_at)
+        or any(not 3 <= step <= args.steps for step in args.change_at)
+    ):
+        parser.error("change-at steps must be distinct and between step 3 and the last step")
+    args.change_at.sort()
     if int(os.environ.get("WORLD_SIZE", "0")) != WORLD_SIZE:
         parser.error("launch with python3 -m torch.distributed.run --standalone --nproc-per-node=4")
 
@@ -330,7 +377,8 @@ def main():
         if rank == 0:
             config = {
                 "mode": args.mode, "scenario": args.scenario, "steps": args.steps,
-                "checkpoint_every": args.checkpoint_every, "change_at": args.change_at,
+                "checkpoint_every": args.checkpoint_every, "change_at": args.change_at[0],
+                "change_steps": args.change_at,
             }
             (directory / "config.json").write_text(json.dumps(config, indent=2))
             report = directory / "results.json"
