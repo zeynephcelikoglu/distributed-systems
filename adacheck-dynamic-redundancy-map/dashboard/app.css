@@ -86,3 +86,9 @@ pre { max-height: 340px; overflow: auto; font-size: 12px; color: var(--muted); w
 
 .static_verified { --policy: #ff9ca8; }
 .bar { width: min(17%, 25px); }
+
+@media (max-width: 360px) {
+  .stats { grid-template-columns: minmax(0, 1fr); }
+}
+
+.results, aside { grid-template-columns: minmax(0, 1fr); }
